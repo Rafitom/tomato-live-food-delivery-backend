@@ -1,0 +1,6 @@
+package com.tomato.live;
+
+enum Role { CUSTOMER, RESTAURANT, RIDER, ADMIN }
+enum OrderStatus { PLACED, ACCEPTED, READY, PICKED_UP, DELIVERED, CANCELLED }
+enum OfferStatus { PENDING, ACCEPTED, EXPIRED, REJECTED }
+enum QueueStatus { PENDING, PROCESSING, DONE }
