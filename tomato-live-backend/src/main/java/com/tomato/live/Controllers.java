@@ -11,6 +11,16 @@ import java.time.Instant;
 import java.util.*;
 
 @RestController
+class RootController {
+    @GetMapping("/")
+    ResponseEntity<Void> root() {
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(java.net.URI.create("/docs"))
+                .build();
+    }
+}
+
+@RestController
 @RequestMapping("/api")
 class AuthController {
     private final AuthService auth;
@@ -97,3 +107,4 @@ class EvaluationController {
     private AppUser create(String email,Role role){return users.save(new AppUser(email,encoder.encode(UUID.randomUUID().toString()),role));}
     private Actor actor(AppUser u,Integer capacity){return new Actor(u.id.toString(),u.email,jwt.generate(u),capacity);}
 }
+
