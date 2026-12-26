@@ -63,7 +63,7 @@ class PaymentController {
 class SupportController {
     private final SupportService support;
     SupportController(SupportService s){support=s;}
-    @PostMapping("/chat") SupportResponse chat(@Valid @RequestBody SupportRequest r){return support.answer(r.orderId(),r.question());}
+    @PostMapping({"/ask","/chat"}) SupportResponse ask(@Valid @RequestBody SupportRequest r){return support.answer(r.orderId(),r.question());}
 }
 
 @RestController
