@@ -130,6 +130,10 @@ class OrderService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Order not found"));
 
+        if (next == OrderStatus.ACCEPTED && !o.paid) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Order cannot be accepted before payment succeeds");
+        }
+
         boolean ok = switch (o.status) {
             case PLACED -> next == OrderStatus.ACCEPTED
                     || next == OrderStatus.CANCELLED;
@@ -318,6 +322,10 @@ class RiderService {
         Rider rider = riders.lockById(riderId)
                 .orElseThrow();
 
+        if (!order.paid) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Order payment has not succeeded");
+        }
+
         if (order.rider != null || order.status != OrderStatus.PLACED) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Order already assigned");
@@ -411,6 +419,10 @@ class DispatchService {
                 QueueStatus.PENDING)) {
 
             FoodOrder order = orders.lockById(job.order.id).orElse(null);
+
+            if (order != null && !order.paid) {
+                continue;
+            }
 
             if (order == null || order.status != OrderStatus.PLACED
                     || order.rider != null) {
@@ -574,7 +586,7 @@ class PaymentService {
                 UUID id = UUID.fromString(
                         node.path("data").path("order_id").asText());
 
-                FoodOrder order = orders.findById(id)
+                FoodOrder order = orders.lockById(id)
                         .orElseThrow(() -> new ResponseStatusException(
                                 HttpStatus.NOT_FOUND, "Order not found"));
 
@@ -586,6 +598,8 @@ class PaymentService {
                             HttpStatus.BAD_REQUEST,
                             "Payment amount does not match order total");
                 }
+                order.paid = true;
+                order.updatedAt = Instant.now();
             }
 
             events.save(new PaymentEvent(eventId, type));
