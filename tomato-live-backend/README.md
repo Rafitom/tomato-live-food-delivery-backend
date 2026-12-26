@@ -1,6 +1,6 @@
 # Tomato Live — Order Dispatch & Live Tracking Backend
 
-A single-deployable Java 21 / Spring Boot backend implementing the Tomato Live assignment APIs. It uses MySQL as the durable store and a **database-backed dispatch queue** so the application runs on a Windows development machine without Docker, Redis, or RabbitMQ. The dispatch worker runs asynchronously on a scheduled worker thread and claims queued jobs in short transactions.
+A single-deployable Java 21 / Spring Boot backend implementing the Tomato Live assignment APIs. It uses PostgreSQL as the durable store and a **database-backed dispatch queue** so the application runs on a Windows development machine without Docker, Redis, or RabbitMQ. The dispatch worker runs asynchronously on a scheduled worker thread and claims queued jobs in short transactions.
 
 ## Implemented assignment features
 
@@ -21,7 +21,7 @@ A single-deployable Java 21 / Spring Boot backend implementing the Tomato Live a
 
 - JDK 21
 - Spring Tool Suite (STS) / Eclipse with Maven support
-- MySQL 8.x and MySQL Workbench
+- PostgreSQL 16 for deployment (or MySQL 8.x for local development)
 
 Redis, RabbitMQ and Docker are **not required** for this version. The durable MySQL dispatch queue provides asynchronous queued dispatch. For a production high-throughput deployment, replace/partition the database queue with RabbitMQ/Kafka and move rider geo-search to Redis GEO or PostGIS.
 
@@ -30,13 +30,9 @@ Redis, RabbitMQ and Docker are **not required** for this version. The durable My
 1. Extract the ZIP.
 2. In STS choose **File → Import → Maven → Existing Maven Projects**.
 3. Browse to the extracted `tomato-live-backend` folder and select `pom.xml`.
-4. In MySQL Workbench run:
+4. In Create a PostgreSQL database named `tomato_live` for local development.
 
-   ```sql
-   CREATE DATABASE IF NOT EXISTS tomato_live;
-   ```
-
-5. Open `src/main/resources/application.properties` and set your MySQL username/password. Default username is `root`; replace `change_me` with your actual password.
+5. Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` for your local PostgreSQL instance.
 6. Right-click project → **Maven → Update Project** → check **Force Update** → OK.
 7. Run `TomatoLiveApplication.java` → **Run As → Spring Boot App**.
 8. Verify:
@@ -49,9 +45,9 @@ Hibernate creates/updates the tables automatically (`ddl-auto=update`). Do not u
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DB_URL` | local MySQL `tomato_live` | JDBC URL |
-| `DB_USERNAME` | `root` | MySQL username |
-| `DB_PASSWORD` | `change_me` | MySQL password |
+| `DB_URL` | local PostgreSQL `tomato_live` | JDBC URL |
+| `DB_USERNAME` | `postgres` | PostgreSQL username |
+| `DB_PASSWORD` | `postgres` | PostgreSQL password |
 | `JWT_SECRET` | local development placeholder | Use a random secret of at least 32 bytes in deployment |
 | `EVAL_ENABLED` | `false` | Enable `/api/eval/actors` only for evaluation |
 | `PAYMENT_WEBHOOK_SECRET` | `whsec_aiopen_r2_test` | Required assignment webhook secret |
@@ -179,7 +175,7 @@ The handler checks signature, five-minute timestamp tolerance, event ID idempote
 
 ### AI support
 
-`POST /api/support/chat`
+`POST /api/support/ask (`/api/support/chat` is also accepted)`
 
 ```json
 {"orderId":"<order-uuid>","question":"Why is my order late?"}
