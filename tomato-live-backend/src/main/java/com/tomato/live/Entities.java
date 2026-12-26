@@ -71,6 +71,7 @@ class FoodOrder {
     @ManyToOne @JoinColumn(name="rider_id") Rider rider;
     @Enumerated(EnumType.STRING) @Column(nullable=false,length=24) OrderStatus status=OrderStatus.PLACED;
     @Column(nullable=false,precision=12,scale=2) BigDecimal total;
+    @Column(nullable=false) boolean paid=false;
     @Column(nullable=false,unique=true,length=100) String idempotencyKey;
     Instant createdAt=Instant.now();
     Instant updatedAt=Instant.now();
